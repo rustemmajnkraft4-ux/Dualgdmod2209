@@ -41,6 +41,7 @@ void SDIHelper::unloadDeathTextures(int id) {
 }
 
 void SDIHelper::setPlayerInfo(PlayerObject* player, bool isP2) {
+    if (!player) return;
     auto GM = GameManager::get();
 
     player->setColor(GM->colorForIdx(this->getColor1(isP2)));
@@ -81,6 +82,7 @@ void SDIHelper::setPlayerInfo(PlayerObject* player, bool isP2) {
 }
 
 void SDIHelper::setupNormalStreak(PlayerObject* player, bool isP2) {
+    if (!player || !player->m_regularTrail) return;
     player->m_streakStrokeWidth = 10.0;
     player->m_alwaysShowStreak = false;
 
@@ -131,6 +133,7 @@ void SDIHelper::setupNormalStreak(PlayerObject* player, bool isP2) {
 }
 
 void SDIHelper::setupShipFire(PlayerObject* player, bool isP2) {
+    if (!player) return;
     auto SDI = SDIHelper::get();
 
     float streakFade = 0.0;
@@ -161,11 +164,14 @@ void SDIHelper::setupShipFire(PlayerObject* player, bool isP2) {
     player->m_shipStreakType = static_cast<ShipStreak>(this->getShipTrail(isP2));
 
     if (this->getShipTrail(isP2) > 1) {
-        CCTexture2D* texture2d = CCTextureCache::get()->addImage(this->getFrameForStreak(this->getShipTrail(isP2), 0), false);
-        CCMotionStreak* p = SDI->getShipFireNode(isP2);
-        if (p) {
-            p->setTexture(texture2d);
-            player->m_shipStreak = p;
+        const char* frameName = this->getFrameForStreak(this->getShipTrail(isP2), 0);
+        if (frameName && frameName[0] != '\0') {
+            CCTexture2D* texture2d = CCTextureCache::get()->addImage(frameName, false);
+            CCMotionStreak* p = SDI->getShipFireNode(isP2);
+            if (p && texture2d) {
+                p->setTexture(texture2d);
+                player->m_shipStreak = p;
+            }
         }
         // player->m_shipStreak = CCMotionStreak::create(streakFade, 5.0, streakStroke, ccc3(255, 255, 255), texture2d);
         // player->m_shipStreak->m_fMaxSeg = 50.0;
