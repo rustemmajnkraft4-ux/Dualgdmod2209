@@ -25,10 +25,22 @@ class $modify(MyGarageLayer, GJGarageLayer) {
         auto GM = GameManager::get();
         auto winSize = CCDirector::get()->getWinSize();
 
-        auto menu = static_cast<CCNode*>(m_iconSelection->m_pages->objectAtIndex(0))->getChildByType<CCMenu>(0);
+        CCMenu* menu = nullptr;
+        if (m_iconSelection && m_iconSelection->m_pages && m_iconSelection->m_pages->count() > 0) {
+            if (auto page = static_cast<CCNode*>(m_iconSelection->m_pages->objectAtIndex(0))) {
+                menu = page->getChildByType<CCMenu>(0);
+            }
+        }
         CCMenu* menu2 = nullptr;
-        if (m_iconType == IconType::Special)
-            menu2 = static_cast<CCNode*>(m_iconSelection->getChildByType<ListButtonBar>(0)->m_pages->objectAtIndex(0))->getChildByType<CCMenu>(0);
+        if (m_iconType == IconType::Special && m_iconSelection) {
+            if (auto innerBar = m_iconSelection->getChildByType<ListButtonBar>(0)) {
+                if (innerBar->m_pages && innerBar->m_pages->count() > 0) {
+                    if (auto page2 = static_cast<CCNode*>(innerBar->m_pages->objectAtIndex(0))) {
+                        menu2 = page2->getChildByType<CCMenu>(0);
+                    }
+                }
+            }
+        }
 
         if (SDI_GET_VALUE(bool, "2pselected", false)) {
 
@@ -69,7 +81,7 @@ class $modify(MyGarageLayer, GJGarageLayer) {
                     break;
                 case IconType::DeathEffect:
                     tag = SDI_GET_VALUE(int64_t, "death", 1);
-                    m_iconSelection->getChildByType<CCMenu>(0)->getChildByType<CCMenuItemToggler>(0)->toggle(!SDI_GET_VALUE(bool, "deathexplode", false));
+                    if (m_iconSelection) { if (auto deathMenu = m_iconSelection->getChildByType<CCMenu>(0)) { if (auto toggler = deathMenu->getChildByType<CCMenuItemToggler>(0)) { toggler->toggle(!SDI_GET_VALUE(bool, "deathexplode", false)); } } }
                     break;
                 default:
                     break;
@@ -132,7 +144,7 @@ class $modify(MyGarageLayer, GJGarageLayer) {
                     break;
                 case IconType::DeathEffect:
                     tag = GM->getPlayerDeathEffect();
-                    m_iconSelection->getChildByType<CCMenu>(0)->getChildByType<CCMenuItemToggler>(0)->toggle(!GM->getGameVariable("0153"));
+                    if (m_iconSelection) { if (auto deathMenu = m_iconSelection->getChildByType<CCMenu>(0)) { if (auto toggler = deathMenu->getChildByType<CCMenuItemToggler>(0)) { toggler->toggle(!GM->getGameVariable("0153")); } } }
                     break;
                 default:
                     break;
@@ -240,39 +252,39 @@ class $modify(MyGarageLayer, GJGarageLayer) {
 
         switch ((int)GM->m_playerIconType) {
             case 0:
-                m_playerObject->updatePlayerFrame(GM->m_playerFrame, IconType::Cube);
+                m_playerObject->updatePlayerFrame(GM->getPlayerFrame(), IconType::Cube);
                 break;
             case 1:
-                m_playerObject->updatePlayerFrame(GM->m_playerShip, IconType::Ship);
+                m_playerObject->updatePlayerFrame(GM->getPlayerShip(), IconType::Ship);
                 break;
             case 2:
-                m_playerObject->updatePlayerFrame(GM->m_playerBall, IconType::Ball);
+                m_playerObject->updatePlayerFrame(GM->getPlayerBall(), IconType::Ball);
                 break;
             case 3:
-                m_playerObject->updatePlayerFrame(GM->m_playerBird, IconType::Ufo);
+                m_playerObject->updatePlayerFrame(GM->getPlayerBird(), IconType::Ufo);
                 break;
             case 4:
-                m_playerObject->updatePlayerFrame(GM->m_playerDart, IconType::Wave);
+                m_playerObject->updatePlayerFrame(GM->getPlayerDart(), IconType::Wave);
                 break;
             case 5:
-                m_playerObject->updatePlayerFrame(GM->m_playerRobot, IconType::Robot);
+                m_playerObject->updatePlayerFrame(GM->getPlayerRobot(), IconType::Robot);
                 break;
             case 6:
-                m_playerObject->updatePlayerFrame(GM->m_playerSpider, IconType::Spider);
+                m_playerObject->updatePlayerFrame(GM->getPlayerSpider(), IconType::Spider);
                 break;
             case 7:
-                m_playerObject->updatePlayerFrame(GM->m_playerSwing, IconType::Swing);
+                m_playerObject->updatePlayerFrame(GM->getPlayerSwing(), IconType::Swing);
                 break;
             case 8:
-                m_playerObject->updatePlayerFrame(GM->m_playerJetpack, IconType::Jetpack);
+                m_playerObject->updatePlayerFrame(GM->getPlayerJetpack(), IconType::Jetpack);
                 break;
         }
-        m_playerObject->setColor(GM->colorForIdx(GM->m_playerColor));
-        int col2idx = GM->m_playerGlowColor;
-        int glowidx = GM->m_playerGlowColor;
+        m_playerObject->setColor(GM->colorForIdx(GM->getPlayerColor()));
+        int col2idx = GM->getPlayerColor2();
+        int glowidx = GM->getPlayerGlowColor();
         m_playerObject->setSecondColor(GM->colorForIdx(col2idx));
         m_playerObject->enableCustomGlowColor(GM->colorForIdx((glowidx == -1) ? col2idx : glowidx));
-        m_playerObject->m_hasGlowOutline = GM->m_playerGlow;
+        m_playerObject->m_hasGlowOutline = GM->getPlayerGlow();
         m_playerObject->updateColors();
 
         switch (SDI_GET_VALUE(int64_t, "lastmode", 0)) {
@@ -315,7 +327,7 @@ class $modify(MyGarageLayer, GJGarageLayer) {
 
     void onSpecial(CCObject* sender) {
         if (SDI_GET_VALUE(bool, "2pselected", false)) {
-            SDI_SET_VALUE(bool, "deathexplode", static_cast<CCMenuItemToggler*>(sender)->isOn());
+            if (auto toggler = typeinfo_cast<CCMenuItemToggler*>(sender)) { SDI_SET_VALUE(bool, "deathexplode", toggler->isOn()); }
         } else {
             GJGarageLayer::onSpecial(sender);
         }
@@ -338,7 +350,6 @@ class $modify(MyGarageLayer, GJGarageLayer) {
         auto GM = GameManager::get();
         auto winSize = CCDirector::get()->getWinSize();
 
-        auto menu = static_cast<CCNode*>(m_iconSelection->m_pages->objectAtIndex(0))->getChildByType<CCMenu>(0);
 
         m_cursor1->setZOrder(101);
         m_cursor2->setZOrder(101);
@@ -348,7 +359,7 @@ class $modify(MyGarageLayer, GJGarageLayer) {
         auto c1Label = CCLabelBMFont::create("P1", "bigFont.fnt");
         c1Label->setScale(0.3f);
         c1Label->setAnchorPoint({0.f, 1.f});
-        c1Label->setColor({255, 255, 0});
+        c1Label->setColor(ccc3(255, 255, 0));
         c1Label->setID("c1-player-label");
         m_cursor1->addChild(c1Label);
         c1Label->setPosition({2.5f, m_cursor1->getContentHeight() - 1.f});
@@ -356,7 +367,7 @@ class $modify(MyGarageLayer, GJGarageLayer) {
         auto c2Label = CCLabelBMFont::create("P1", "bigFont.fnt");
         c2Label->setScale(0.3f);
         c2Label->setAnchorPoint({0.f, 1.f});
-        c2Label->setColor({255, 255, 0});
+        c2Label->setColor(ccc3(255, 255, 0));
         c2Label->setID("c2-player-label");
         m_cursor2->addChild(c2Label);
         c2Label->setPosition({2.5f, m_cursor2->getContentHeight() - 1.f});
@@ -364,7 +375,7 @@ class $modify(MyGarageLayer, GJGarageLayer) {
         auto c3Label = CCLabelBMFont::create("P2", "bigFont.fnt");
         c3Label->setScale(0.3f);
         c3Label->setAnchorPoint({1.f, 1.f});
-        c3Label->setColor({0, 255, 255});
+        c3Label->setColor(ccc3(0, 255, 255));
         c3Label->setID("c3-player-label");
         m_fields->m_cursor3->addChild(c3Label);
         c3Label->setPosition({m_fields->m_cursor3->getContentWidth() - 2.5f, m_fields->m_cursor3->getContentHeight() - 1.f});
@@ -372,7 +383,7 @@ class $modify(MyGarageLayer, GJGarageLayer) {
         auto c4Label = CCLabelBMFont::create("P2", "bigFont.fnt");
         c4Label->setScale(0.3f);
         c4Label->setAnchorPoint({1.f, 1.f});
-        c4Label->setColor({0, 255, 255});
+        c4Label->setColor(ccc3(0, 255, 255));
         c4Label->setID("c4-player-label");
         m_fields->m_cursor4->addChild(c4Label);
         c4Label->setPosition({m_fields->m_cursor4->getContentWidth() - 2.5f, m_fields->m_cursor4->getContentHeight() - 1.f});
@@ -439,10 +450,12 @@ class $modify(MyGarageLayer, GJGarageLayer) {
         playerMenu->setID("player-buttons-menu");
         this->addChild(playerMenu);
 
-        auto sprite = CCSprite::create("GJ_button_01.png");
-        sprite->setOpacity(0);
-        auto button1 = CCMenuItemSpriteExtra::create(sprite, this, menu_selector(MyGarageLayer::on2PToggle));
-        auto button2 = CCMenuItemSpriteExtra::create(sprite, this, menu_selector(MyGarageLayer::on2PToggle));
+        auto sprite1 = CCSprite::create("GJ_button_01.png");
+        sprite1->setOpacity(0);
+        auto sprite2 = CCSprite::create("GJ_button_01.png");
+        sprite2->setOpacity(0);
+        auto button1 = CCMenuItemSpriteExtra::create(sprite1, this, menu_selector(MyGarageLayer::on2PToggle));
+        auto button2 = CCMenuItemSpriteExtra::create(sprite2, this, menu_selector(MyGarageLayer::on2PToggle));
 
         button1->setPosition(m_playerObject->getPosition());
         button2->setPosition(m_fields->player2->getPosition());
@@ -487,8 +500,10 @@ class $modify(MyGarageLayer, GJGarageLayer) {
         auto swapSprite = CircleButtonSprite::createWithSprite("GJ_2PSwapBtn.png"_spr, 0.95, CircleBaseColor::Green, CircleBaseSize::Small);
         auto swapBtn = CCMenuItemSpriteExtra::create(swapSprite, this, menu_selector(MyGarageLayer::swap2PKit));
         swapBtn->setID("swap-2p-button");
-        this->getChildByID("shards-menu")->addChild(swapBtn);
-        this->getChildByID("shards-menu")->updateLayout();
+        if (auto shardsMenu = this->getChildByID("shards-menu")) {
+            shardsMenu->addChild(swapBtn);
+            shardsMenu->updateLayout();
+        }
 
 
         // i might actually kill myself if omgrod fucks me up again
@@ -510,10 +525,21 @@ class $modify(MyGarageLayer, GJGarageLayer) {
         GJGarageLayer::setupPage(p1, p2);
 
         auto winSize = CCDirector::get()->getWinSize();
-        auto menu = static_cast<CCNode*>(m_iconSelection->m_pages->objectAtIndex(0))->getChildByType<CCMenu>(0);
+        CCMenu* menu = nullptr;
+        if (m_iconSelection && m_iconSelection->m_pages && m_iconSelection->m_pages->count() > 0) {
+            if (auto page = static_cast<CCNode*>(m_iconSelection->m_pages->objectAtIndex(0))) {
+                menu = page->getChildByType<CCMenu>(0);
+            }
+        }
         CCMenu* menu2 = nullptr;
-        if (m_iconType == IconType::Special) {
-            menu2 = static_cast<CCNode*>(m_iconSelection->getChildByType<ListButtonBar>(0)->m_pages->objectAtIndex(0))->getChildByType<CCMenu>(0);
+        if (m_iconType == IconType::Special && m_iconSelection) {
+            if (auto innerBar = m_iconSelection->getChildByType<ListButtonBar>(0)) {
+                if (innerBar->m_pages && innerBar->m_pages->count() > 0) {
+                    if (auto page2 = static_cast<CCNode*>(innerBar->m_pages->objectAtIndex(0))) {
+                        menu2 = page2->getChildByType<CCMenu>(0);
+                    }
+                }
+            }
         }
 
         int tag = 0;
@@ -553,7 +579,7 @@ class $modify(MyGarageLayer, GJGarageLayer) {
                 break;
             case IconType::DeathEffect:
                 tag = SDI_GET_VALUE(int64_t, "death", 1);
-                m_iconSelection->getChildByType<CCMenu>(0)->getChildByType<CCMenuItemToggler>(0)->toggle(!SDI_GET_VALUE(bool, "deathexplode", false));
+                if (m_iconSelection) { if (auto deathMenu = m_iconSelection->getChildByType<CCMenu>(0)) { if (auto toggler = deathMenu->getChildByType<CCMenuItemToggler>(0)) { toggler->toggle(!SDI_GET_VALUE(bool, "deathexplode", false)); } } }
                 break;
             default:
                 break;
@@ -744,9 +770,10 @@ class $modify(MyGarageLayer, GJGarageLayer) {
             }
 
             auto cursor = isShipTrail ? m_fields->m_cursor4 : m_fields->m_cursor3;
-
-            cursor->setPosition({static_cast<CCNode*>(sender)->getPositionX() + winSize.width/2, static_cast<CCNode*>(sender)->getPositionY() + winSize.height/2});
-            cursor->setVisible(true);
+            if (cursor && sender) {
+                cursor->setPosition({static_cast<CCNode*>(sender)->getPositionX() + winSize.width/2, static_cast<CCNode*>(sender)->getPositionY() + winSize.height/2});
+                cursor->setVisible(true);
+            }
 
         } else {
             GJGarageLayer::onSelect(sender);
@@ -756,7 +783,7 @@ class $modify(MyGarageLayer, GJGarageLayer) {
     void updatePlayerColors() {
         GJGarageLayer::updatePlayerColors();
 
-        if (SDI_GET_VALUE(bool, "2pselected", false)) {
+        if (SDI_GET_VALUE(bool, "2pselected", false) && m_fields->player2) {
             auto GM = GameManager::get();
             m_fields->player2->setColor(GM->colorForIdx(SDI_GET_VALUE(int64_t, "color1", 0)));
             int col2idx = SDI_GET_VALUE(int64_t, "color2", 0);

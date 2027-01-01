@@ -11,8 +11,8 @@ class $modify(MyBaseGameLayer, GJBaseGameLayer) {
             SDIHelper::get()->reset();
         }
         GJBaseGameLayer::resetPlayer();
-        SDIHelper::get()->setPlayerInfo(this->m_player1, false);
-        SDIHelper::get()->setPlayerInfo(this->m_player2, true);
+        if (this->m_player1) SDIHelper::get()->setPlayerInfo(this->m_player1, false);
+        if (this->m_player2) SDIHelper::get()->setPlayerInfo(this->m_player2, true);
     }
 
     bool init() {
@@ -36,11 +36,11 @@ class $modify(MyBaseGameLayer, GJBaseGameLayer) {
         auto GM = GameManager::get();
         auto SDI = SDIHelper::get();
         
-        if (p0 == m_player1) {
+        if (p0 && p0 == m_player1) {
             if (Mod::get()->getSettingValue<bool>("exitDualSwitch") && SDI->m_shouldSwap) {
                 SDI->swapAll();
-                SDI->setPlayerInfo(m_player1, false);
-                SDI->setPlayerInfo(m_player2, true);
+                if (m_player1) SDI->setPlayerInfo(m_player1, false);
+                if (m_player2) SDI->setPlayerInfo(m_player2, true);
             }
 
             if (auto player = findFirstChildRecursive<SimplePlayer>(this, [](SimplePlayer* node) { return node->getZOrder() == 100; })) {
@@ -65,7 +65,7 @@ class $modify(MyBaseGameLayer, GJBaseGameLayer) {
                     player->updatePlayerFrame(SDI->getCube(true), IconType::Cube);
                 }
             }
-        } else if (p0 == m_player2) {
+        } else if (p0 && p0 == m_player2) {
             if (auto player = findFirstChildRecursive<SimplePlayer>(this, [](SimplePlayer* node) { return node->getZOrder() == 100; })) {
                 if (m_player2->m_isShip) {
                     if (m_player2->m_isPlatformer)

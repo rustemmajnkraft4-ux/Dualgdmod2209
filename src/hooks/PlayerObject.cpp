@@ -21,13 +21,13 @@ class $modify(MyPlayerObject, PlayerObject) {
     
         int orgStreak = GM->getPlayerStreak();
         int orgShipFire = GM->getPlayerShipFire();
-        GM->m_playerStreak = SDI->getTrail(this->isPlayer2SDI());
-        GM->m_playerShipFire = SDI->getShipTrail(this->isPlayer2SDI());
+        GM->setPlayerStreak(SDI->getTrail(this->isPlayer2SDI()));
+        GM->setPlayerShipStreak(SDI->getShipTrail(this->isPlayer2SDI()));
 
         PlayerObject::setupStreak();
 
-        GM->m_playerStreak = orgStreak;
-        GM->m_playerShipFire = orgShipFire;
+        GM->setPlayerStreak(orgStreak);
+        GM->setPlayerShipStreak(orgShipFire);
 
         if (SDI->m_isP2Main != this->isPlayer2SDI()) { // just this->isPlayer2SDI() works but for the sake of consistency
             SDI->m_p2ShipFire = this->m_shipStreak;
@@ -43,12 +43,12 @@ class $modify(MyPlayerObject, PlayerObject) {
         
         int orgDeathEffect = GM->getPlayerDeathEffect();
         bool orgDeathExplode = GM->getGameVariable("0153");
-        GM->m_playerDeathEffect = SDI->getDeathEffect(this->isPlayer2SDI());
+        GM->setPlayerDeathEffect(SDI->getDeathEffect(this->isPlayer2SDI()));
         GM->setGameVariable("0153", SDI->getDeathExplode(this->isPlayer2SDI()));
         
         PlayerObject::playDeathEffect();
 
-        GM->m_playerDeathEffect = orgDeathEffect;
+        GM->setPlayerDeathEffect(orgDeathEffect);
         GM->setGameVariable("0153", orgDeathExplode);
     }
 
@@ -115,7 +115,7 @@ class $modify(MyPlayerObject, PlayerObject) {
     }
 
     void toggleRobotMode(bool enable, bool noEffects) {
-        if (!PlayerObject::isVanillaPlayer()) return PlayerObject::toggleRobotMode(enable, noEffects);
+        if (!PlayerObject::isVanillaPlayer() || !this->m_robotSprite) return PlayerObject::toggleRobotMode(enable, noEffects);
         int target = RESOLVE_VALUE(this->m_robotSprite->m_iconRequestID, SDIHelper::get()->getRobot(false), SDIHelper::get()->getRobot(true));
         if (this->m_robotSprite->m_iconRequestID != target) {
             this->createRobot(target);
@@ -140,7 +140,7 @@ class $modify(MyPlayerObject, PlayerObject) {
     }
 
     void toggleSpiderMode(bool enable, bool noEffects) {
-        if (!PlayerObject::isVanillaPlayer()) return PlayerObject::toggleSpiderMode(enable, noEffects);
+        if (!PlayerObject::isVanillaPlayer() || !this->m_spiderSprite) return PlayerObject::toggleSpiderMode(enable, noEffects);
         int target = RESOLVE_VALUE(this->m_spiderSprite->m_iconRequestID, SDIHelper::get()->getSpider(false), SDIHelper::get()->getSpider(true));
         if (this->m_spiderSprite->m_iconRequestID != target) {
             this->createSpider(target);
